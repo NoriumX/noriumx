@@ -1,8 +1,70 @@
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+:root {
+  --prymary-color: #eee;
+  --second-color: #049dbf;
+  --background-color: #1d1d1d;
+  --second-background-color: #121212;
+  --text-primary: #ffff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --prymary-color: #eee;
+    --second-color: #049dbf;
+    --background-color: #1d1d1d;
+    --second-background-color: #121212;
+    --text-primary: #ffff;
+  }
+}
+
+body {
+  height: 3353px;
+  background: var(--background-color);
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.principal-section {
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.principal-logo {
+  background: url("/logo.png");
+  width: 500px;
+  height: 500px;
+}
+
+.principal-title {
+  width: 700px;
+  color: var(--text-primary);
+  font-weight: 400;
   text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
+  font-size: 48px;
+  margin-bottom: 50px;
+}
+
+.principal-action {
+  width: 241px;
+  height: 58px;
+
+  background: var(--second-color);
+  border-radius: 8px;
+  margin-bottom: 50px;
+}
+
+
+.principal-contact {
+  display: flex;
+  width: 300px;
+  height: 70px;
+  justify-content: space-between;
+
+
+}
+
+.contac-logo{
+  width: 100%;
+  height: 100%;
 }
