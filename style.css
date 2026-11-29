@@ -1,12 +1,29 @@
-/* Layout: one screen. Logo, name, one quiet button, a theme switch.
-   The logo's diagonal stroke continues as a hairline to both edges of the
-   screen, and the theme change sweeps across at that same angle. */
-:root {
+/* Layout: one screen. Logo, name, one quiet button, language and theme
+   switches. The logo's diagonal stroke continues as a hairline to both edges,
+   and changing theme cuts the screen along that same stroke. */
+:root,
+.tema-oscuro {
   --bg: #000;
   --fg: #fff;
   --rule: rgba(255, 255, 255, 0.28);
   --muted: rgba(255, 255, 255, 0.72);
+  --faint: rgba(255, 255, 255, 0.4);
+  --logo-oscuro: block;
+  --logo-claro: none;
+}
 
+:root[data-tema="claro"],
+.tema-claro {
+  --bg: #fff;
+  --fg: #000;
+  --rule: rgba(0, 0, 0, 0.28);
+  --muted: rgba(0, 0, 0, 0.72);
+  --faint: rgba(0, 0, 0, 0.4);
+  --logo-oscuro: none;
+  --logo-claro: block;
+}
+
+:root {
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
 
   /* Measured from the logo file: centre and angle of its diagonal stroke. */
@@ -18,11 +35,6 @@
 }
 
 :root[data-tema="claro"] {
-  --bg: #fff;
-  --fg: #000;
-  --rule: rgba(0, 0, 0, 0.28);
-  --muted: rgba(0, 0, 0, 0.72);
-
   color-scheme: light;
 }
 
@@ -62,6 +74,82 @@ body {
   padding-block: 3rem;
   padding-left: max(24px, env(safe-area-inset-left, 0px));
   padding-right: max(24px, env(safe-area-inset-right, 0px));
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Top-right controls */
+.controls {
+  position: absolute;
+  z-index: 1;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-stretch: 110%;
+  letter-spacing: 0.14em;
+}
+
+.lang-option {
+  min-width: 2.25rem;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  background: none;
+  border: 0;
+  color: var(--faint);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.lang-option:hover,
+.lang-option[aria-pressed="true"] {
+  color: var(--fg);
+}
+
+.lang-sep {
+  color: var(--faint);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* A disc split along the logo's angle that turns over with the theme. */
+.theme-toggle-disc {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--fg) 50%, transparent 50%);
+  transform: rotate(var(--slash-angle));
+  opacity: 0.75;
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.theme-toggle:hover .theme-toggle-disc {
+  opacity: 1;
+}
+
+:root[data-tema="claro"] .theme-toggle-disc {
+  transform: rotate(calc(var(--slash-angle) + 180deg));
 }
 
 /* Logo */
@@ -72,18 +160,16 @@ body {
 
 .logo {
   position: relative;
-  display: block;
   width: 100%;
   height: auto;
 }
 
-.logo--claro,
-:root[data-tema="claro"] .logo--oscuro {
-  display: none;
+.logo--oscuro {
+  display: var(--logo-oscuro);
 }
 
-:root[data-tema="claro"] .logo--claro {
-  display: block;
+.logo--claro {
+  display: var(--logo-claro);
 }
 
 /* The logo's stroke, carried on to both edges of the screen. */
@@ -131,7 +217,7 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease, opacity 0.18s ease, filter 0.18s ease;
 }
 
 .button:hover {
@@ -139,53 +225,43 @@ body {
   border-color: var(--fg);
 }
 
-/* Theme switch: a disc split along the logo's angle that turns over */
-.theme-toggle {
+/* Language change: the words blur out and back in. */
+.stage.is-swapping [data-i18n] {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+/* Theme change: a frozen copy of the old screen, cut in two along the
+   logo's stroke, slides apart to reveal the new theme underneath. */
+.cut-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.slice {
   position: absolute;
-  z-index: 1;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  color: inherit;
-  cursor: pointer;
+  inset: 0;
+  will-change: transform, opacity;
 }
 
-.theme-toggle-disc {
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 1px solid var(--fg);
-  border-radius: 50%;
-  background: linear-gradient(to bottom, var(--fg) 50%, transparent 50%);
-  transform: rotate(var(--slash-angle));
-  opacity: 0.75;
-  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.2s ease;
+.slice .stage {
+  min-height: 100vh;
 }
 
-.theme-toggle:hover .theme-toggle-disc {
-  opacity: 1;
-}
-
-:root[data-tema="claro"] .theme-toggle-disc {
-  transform: rotate(calc(var(--slash-angle) + 180deg));
-}
-
-/* Theme change: the new theme is revealed by a diagonal sweep driven from
-   the script, so the default cross-fade is switched off. */
-::view-transition-old(root),
-::view-transition-new(root) {
+.slice .mark::before {
   animation: none;
-  mix-blend-mode: normal;
 }
 
-::view-transition-new(root) {
-  z-index: 1;
+.blade {
+  position: absolute;
+  width: 400vmax;
+  height: 2px;
+  background: var(--fg);
+  box-shadow: 0 0 12px 1px var(--fg);
+  transform: translate(-50%, -50%) rotate(var(--slash-angle)) scaleX(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -194,6 +270,7 @@ body {
   }
 
   .button,
+  .lang-option,
   .theme-toggle-disc {
     transition: none;
   }
