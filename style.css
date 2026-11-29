@@ -1,8 +1,11 @@
-/* Layout: one black screen. Logo, name, one button. The logo's diagonal
-   stroke continues as a hairline to both edges of the screen. */
+/* Layout: one screen. Logo, name, one quiet button, a theme switch.
+   The logo's diagonal stroke continues as a hairline to both edges of the
+   screen, and the theme change sweeps across at that same angle. */
 :root {
-  --black: #000;
-  --white: #fff;
+  --bg: #000;
+  --fg: #fff;
+  --rule: rgba(255, 255, 255, 0.28);
+  --muted: rgba(255, 255, 255, 0.72);
 
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
 
@@ -12,6 +15,15 @@
   --slash-angle: -44.2deg;
 
   color-scheme: dark;
+}
+
+:root[data-tema="claro"] {
+  --bg: #fff;
+  --fg: #000;
+  --rule: rgba(0, 0, 0, 0.28);
+  --muted: rgba(0, 0, 0, 0.72);
+
+  color-scheme: light;
 }
 
 *,
@@ -27,10 +39,15 @@ body {
 
 body {
   margin: 0;
-  background: var(--black);
-  color: var(--white);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
 }
 
 .stage {
@@ -47,16 +64,26 @@ body {
   padding-right: max(24px, env(safe-area-inset-right, 0px));
 }
 
+/* Logo */
 .mark {
   position: relative;
   width: clamp(9rem, 26vw, 15rem);
 }
 
-.mark img {
+.logo {
   position: relative;
   display: block;
   width: 100%;
   height: auto;
+}
+
+.logo--claro,
+:root[data-tema="claro"] .logo--oscuro {
+  display: none;
+}
+
+:root[data-tema="claro"] .logo--claro {
+  display: block;
 }
 
 /* The logo's stroke, carried on to both edges of the screen. */
@@ -67,7 +94,7 @@ body {
   top: var(--slash-y);
   width: 400vmax;
   height: 1px;
-  background: var(--white);
+  background: var(--fg);
   opacity: 0.3;
   transform: translate(-50%, -50%) rotate(var(--slash-angle));
   animation: draw-slash 1.4s cubic-bezier(0.2, 0.7, 0.1, 1) both;
@@ -90,30 +117,75 @@ body {
   letter-spacing: 0.02em;
 }
 
+/* Contact: outlined, quiet until hovered */
 .button {
   position: relative;
   display: inline-block;
-  padding: 1rem 2rem;
-  background: var(--white);
-  color: var(--black);
-  border: 1px solid var(--white);
+  padding: 0.7rem 1.4rem;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--rule);
   font-stretch: 110%;
-  font-weight: 600;
-  font-size: 0.875rem;
-  letter-spacing: 0.12em;
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .button:hover {
-  background: var(--black);
-  color: var(--white);
+  color: var(--fg);
+  border-color: var(--fg);
 }
 
-.button:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: 4px;
+/* Theme switch: a disc split along the logo's angle that turns over */
+.theme-toggle {
+  position: absolute;
+  z-index: 1;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+
+.theme-toggle-disc {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--fg) 50%, transparent 50%);
+  transform: rotate(var(--slash-angle));
+  opacity: 0.75;
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.theme-toggle:hover .theme-toggle-disc {
+  opacity: 1;
+}
+
+:root[data-tema="claro"] .theme-toggle-disc {
+  transform: rotate(calc(var(--slash-angle) + 180deg));
+}
+
+/* Theme change: the new theme is revealed by a diagonal sweep driven from
+   the script, so the default cross-fade is switched off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,7 +193,8 @@ body {
     animation: none;
   }
 
-  .button {
+  .button,
+  .theme-toggle-disc {
     transition: none;
   }
 }

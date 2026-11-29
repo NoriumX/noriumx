@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NoriumX</title>
   <meta name="description" content="NoriumX. Tecnología." />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,14 +16,82 @@
 
 <body>
   <!-- page:start -->
+  <script>
+    // Apply the saved theme before the first paint.
+    try {
+      if (localStorage.getItem('noriumx-tema') === 'claro') {
+        document.documentElement.dataset.tema = 'claro';
+      }
+    } catch (e) { /* storage unavailable: stay on the default theme */ }
+  </script>
+
   <main class="stage">
+    <button class="theme-toggle" id="cambiar-tema" type="button" aria-label="Cambiar tema" aria-pressed="false">
+      <span class="theme-toggle-disc" aria-hidden="true"></span>
+    </button>
+
     <div class="mark">
-      <img src="logo-blanco.png" alt="" width="344" height="389" />
+      <img class="logo logo--oscuro" src="logo-blanco.png" alt="" width="344" height="389" />
+      <img class="logo logo--claro" src="logo-negro.png" alt="" width="344" height="388" />
     </div>
     <h1 class="name">NoriumX</h1>
     <!-- TODO: poner aquí el enlace real de contacto (WhatsApp, correo…) -->
     <a class="button" id="contacto" href="#contacto">Contáctame</a>
   </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById('cambiar-tema');
+      var ANGLE = 44.2 * Math.PI / 180; // same angle as the logo's stroke
+
+      function isLight() { return root.dataset.tema === 'claro'; }
+
+      function apply(light) {
+        if (light) { root.dataset.tema = 'claro'; } else { delete root.dataset.tema; }
+        toggle.setAttribute('aria-pressed', String(light));
+        try { localStorage.setItem('noriumx-tema', light ? 'claro' : 'oscuro'); } catch (e) { /* ignore */ }
+      }
+
+      // A half-plane whose edge runs parallel to the logo's stroke, at
+      // distance t from the top-left corner. `forward` keeps the top-left side.
+      function wedge(t, forward) {
+        var L = 2 * (window.innerWidth + window.innerHeight);
+        var dx = Math.cos(ANGLE), dy = -Math.sin(ANGLE);
+        var nx = Math.sin(ANGLE), ny = Math.cos(ANGLE);
+        var s = forward ? -1 : 1;
+        var pts = [
+          [nx * t - dx * L, ny * t - dy * L],
+          [nx * t + dx * L, ny * t + dy * L],
+          [nx * t + dx * L + s * nx * L, ny * t + dy * L + s * ny * L],
+          [nx * t - dx * L + s * nx * L, ny * t - dy * L + s * ny * L]
+        ];
+        return 'polygon(' + pts.map(function (p) {
+          return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px';
+        }).join(', ') + ')';
+      }
+
+      toggle.setAttribute('aria-pressed', String(isLight()));
+
+      toggle.addEventListener('click', function () {
+        var toLight = !isLight();
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || calm) { apply(toLight); return; }
+
+        var transition = document.startViewTransition(function () { apply(toLight); });
+        transition.ready.then(function () {
+          var far = window.innerWidth * Math.sin(ANGLE) + window.innerHeight * Math.cos(ANGLE);
+          var from = toLight ? wedge(0, true) : wedge(far, false);
+          var to = toLight ? wedge(far, true) : wedge(0, false);
+          root.animate({ clipPath: [from, to] }, {
+            duration: 900,
+            easing: 'cubic-bezier(0.7, 0, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          });
+        }).catch(function () { /* transition skipped: theme is already applied */ });
+      });
+    })();
+  </script>
   <!-- page:end -->
 </body>
 
