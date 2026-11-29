@@ -30,6 +30,9 @@
   --slash-x: 49.7%;
   --slash-y: 50.5%;
   --slash-angle: -44.2deg;
+  /* Long enough to cross the screen from its centre, and small enough for
+     iOS Safari to draw: a huge element can leave the whole page blank there. */
+  --slash-length: calc(2 * (100vw + 100vh));
 
   color-scheme: dark;
 }
@@ -178,7 +181,7 @@ body {
   position: absolute;
   left: var(--slash-x);
   top: var(--slash-y);
-  width: 400vmax;
+  width: var(--slash-length);
   height: 1px;
   background: var(--fg);
   opacity: 0.3;
@@ -257,7 +260,7 @@ body {
 
 .blade {
   position: absolute;
-  width: 400vmax;
+  width: var(--slash-length);
   height: 2px;
   background: var(--fg);
   box-shadow: 0 0 12px 1px var(--fg);
