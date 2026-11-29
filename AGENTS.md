@@ -9,9 +9,9 @@ Landing de una sola pantalla de NoriumX: logo, nombre y un botón de contacto. S
 ## Stack
 
 - HTML y CSS a mano, JavaScript sin framework (una sola página).
-- [Vite 2](https://v2.vitejs.dev/) solo para compilar. Su config (`vite.config.js`) debe ser **CommonJS** (`module.exports`), Vite 2 no lee `export default`.
+- [Vite 8](https://vite.dev/) solo para compilar. El proyecto es ESM (`"type": "module"`), así que `vite.config.js` usa `export default`.
 - `base: './'` en Vite: las rutas son relativas para que la web funcione desde cualquier carpeta o dominio. No las cambies a rutas absolutas.
-- Node 20 en CI (`.github/workflows/deploy.yml`).
+- Node 22 (ver `.nvmrc`; Vite 8 pide Node 20.19 o superior) también en CI (`.github/workflows/deploy.yml`).
 
 ## Estructura
 
@@ -20,7 +20,9 @@ index.html        Marcado y scripts (i18n y cambio de tema)
 style.css         Estilos y tokens de color
 public/           Logos y favicon (se copian tal cual al compilar)
 vite.config.js    Configuración de Vite
+.nvmrc            Versión de Node
 .github/workflows/deploy.yml   Despliegue a GitHub Pages
+.github/dependabot.yml         Avisos mensuales de dependencias y acciones
 ```
 
 ## Comandos
@@ -32,7 +34,7 @@ npm run build     # compilar a dist/
 npm run serve     # ver dist/ en local
 ```
 
-Antes de subir cambios, ejecuta `npm run build` y confirma que compila.
+Antes de subir cambios, ejecuta `npm run build` y confirma que compila. Si `npm audit` reporta vulnerabilidades, actualiza la dependencia en vez de ignorarlas.
 
 ## Diseño
 
