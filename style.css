@@ -1,16 +1,10 @@
-/* Layout: black / white / black bands. The logo's diagonal stroke continues
-   as a hairline across the whole hero; everything else stays quiet. */
+/* Layout: one black screen. Logo, name, one button. The logo's diagonal
+   stroke continues as a hairline to both edges of the screen. */
 :root {
   --black: #000;
   --white: #fff;
-  --grey-on-black: #8f8f8f;
-  --grey-on-white: #5a5a5a;
-  --rule-on-black: rgba(255, 255, 255, 0.18);
-  --rule-on-white: rgba(0, 0, 0, 0.16);
 
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
 
   /* Measured from the logo file: centre and angle of its diagonal stroke. */
   --slash-x: 49.7%;
@@ -26,191 +20,46 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body {
+  height: 100%;
 }
 
 body {
   margin: 0;
   background: var(--black);
   color: var(--white);
-  font-family: var(--font-body);
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-p,
-ul {
-  margin: 0;
-}
-
-ul {
-  padding: 0;
-  list-style: none;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-a {
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
-
-/* Bands */
-.band--dark {
-  --bg: var(--black);
-  --fg: var(--white);
-  --dim: var(--grey-on-black);
-  --rule: var(--rule-on-black);
-}
-
-.band--light {
-  --bg: var(--white);
-  --fg: var(--black);
-  --dim: var(--grey-on-white);
-  --rule: var(--rule-on-white);
-}
-
-.band {
-  background: var(--bg);
-  color: var(--fg);
-}
-
-.wrap {
-  max-width: 76rem;
-  margin-inline: auto;
+.stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.25rem;
+  padding-block: 3rem;
   padding-left: max(24px, env(safe-area-inset-left, 0px));
   padding-right: max(24px, env(safe-area-inset-right, 0px));
 }
 
-/* Shared type */
-.wordmark,
-.nav-link,
-.footer-note {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.wordmark {
-  font-weight: 500;
-}
-
-.nav-link,
-.footer-note {
-  color: var(--dim);
-}
-
-.nav-link:hover {
-  color: var(--fg);
-}
-
-.hero-title,
-.contact h2 {
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 600;
-  font-size: clamp(1.9rem, 4.6vw, 4rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.hero-title-dim {
-  color: var(--dim);
-}
-
-/* Hero */
-.hero {
-  position: relative;
-  overflow: hidden;
-}
-
-.hero .wrap {
-  position: relative;
-}
-
-.nav {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: 1.75rem;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
-  padding-block: clamp(3rem, 9vw, 7rem) clamp(4rem, 11vw, 8.5rem);
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.75rem;
-  min-width: 0;
-}
-
-.hero-lede {
-  max-width: 30rem;
-  color: var(--dim);
-  font-size: 1.1875rem;
-}
-
-.button {
-  display: inline-block;
-  padding: 1rem 1.75rem;
-  background: var(--fg);
-  color: var(--bg);
-  border: 1px solid var(--fg);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.button:hover {
-  background: var(--bg);
-  color: var(--fg);
-}
-
 .mark {
   position: relative;
-  justify-self: end;
-  width: min(100%, 24rem);
+  width: clamp(9rem, 26vw, 15rem);
 }
 
 .mark img {
   position: relative;
+  display: block;
   width: 100%;
+  height: auto;
 }
 
-/* The logo's stroke, carried on to both edges of the hero. */
+/* The logo's stroke, carried on to both edges of the screen. */
 .mark::before {
   content: "";
   position: absolute;
@@ -218,8 +67,8 @@ a {
   top: var(--slash-y);
   width: 400vmax;
   height: 1px;
-  background: var(--fg);
-  opacity: 0.32;
+  background: var(--white);
+  opacity: 0.3;
   transform: translate(-50%, -50%) rotate(var(--slash-angle));
   animation: draw-slash 1.4s cubic-bezier(0.2, 0.7, 0.1, 1) both;
   pointer-events: none;
@@ -231,144 +80,48 @@ a {
   }
 }
 
-/* Services */
-.services {
-  padding-block: clamp(4rem, 10vw, 8rem);
-}
-
-.services-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
-  gap: clamp(2rem, 6vw, 5rem);
-}
-
-.services-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.5rem;
-}
-
-.services-mark {
-  width: 3.25rem;
-}
-
-.services h2 {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.service-list {
-  border-top: 1px solid var(--rule);
-}
-
-.service {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.75rem 2rem;
-  align-items: baseline;
-  padding-block: 1.75rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.service h3 {
-  font-family: var(--font-display);
+.name {
+  position: relative;
+  margin: 0;
   font-stretch: 125%;
   font-weight: 600;
-  font-size: 1.25rem;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
-.service p {
-  color: var(--dim);
-}
-
-/* Contact */
-.contact {
-  padding-block: clamp(4rem, 10vw, 8rem);
-}
-
-.contact-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: clamp(2rem, 6vw, 5rem);
-  align-items: end;
-}
-
-.contact-list {
-  border-top: 1px solid var(--rule);
-}
-
-.contact-list a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-mono);
+.button {
+  position: relative;
+  display: inline-block;
+  padding: 1rem 2rem;
+  background: var(--white);
+  color: var(--black);
+  border: 1px solid var(--white);
+  font-stretch: 110%;
+  font-weight: 600;
   font-size: 0.875rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: padding 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.contact-list a:hover {
-  padding-inline: 0.75rem;
+.button:hover {
+  background: var(--black);
+  color: var(--white);
 }
 
-/* Footer */
-.footer {
-  border-top: 1px solid var(--rule);
-}
-
-.footer-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-block: 1.75rem;
-}
-
-/* Narrow screens */
-@media (max-width: 760px) {
-  .hero-grid,
-  .services-grid,
-  .contact-grid,
-  .service {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero-grid {
-    padding-top: 1.5rem;
-  }
-
-  .mark {
-    order: -1;
-    justify-self: start;
-    width: 9.5rem;
-  }
-
-  .contact-grid {
-    align-items: start;
-  }
+.button:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .mark::before {
     animation: none;
   }
 
-  .button,
-  .contact-list a {
+  .button {
     transition: none;
   }
 }
