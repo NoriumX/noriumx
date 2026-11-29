@@ -1,70 +1,374 @@
+/* Layout: black / white / black bands. The logo's diagonal stroke continues
+   as a hairline across the whole hero; everything else stays quiet. */
 :root {
-  --prymary-color: #eee;
-  --second-color: #049dbf;
-  --background-color: #1d1d1d;
-  --second-background-color: #121212;
-  --text-primary: #ffff;
+  --black: #000;
+  --white: #fff;
+  --grey-on-black: #8f8f8f;
+  --grey-on-white: #5a5a5a;
+  --rule-on-black: rgba(255, 255, 255, 0.18);
+  --rule-on-white: rgba(0, 0, 0, 0.16);
+
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Measured from the logo file: centre and angle of its diagonal stroke. */
+  --slash-x: 49.7%;
+  --slash-y: 50.5%;
+  --slash-angle: -44.2deg;
+
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --prymary-color: #eee;
-    --second-color: #049dbf;
-    --background-color: #1d1d1d;
-    --second-background-color: #121212;
-    --text-primary: #ffff;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  height: 3353px;
-  background: var(--background-color);
-  display: grid;
-  grid-template-rows: repeat(4, 1fr);
+  margin: 0;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-.principal-section {
-  grid-row: 1;
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* Bands */
+.band--dark {
+  --bg: var(--black);
+  --fg: var(--white);
+  --dim: var(--grey-on-black);
+  --rule: var(--rule-on-black);
+}
+
+.band--light {
+  --bg: var(--white);
+  --fg: var(--black);
+  --dim: var(--grey-on-white);
+  --rule: var(--rule-on-white);
+}
+
+.band {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+
+/* Shared type */
+.wordmark,
+.nav-link,
+.footer-note {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.wordmark {
+  font-weight: 500;
+}
+
+.nav-link,
+.footer-note {
+  color: var(--dim);
+}
+
+.nav-link:hover {
+  color: var(--fg);
+}
+
+.hero-title,
+.contact h2 {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-}
-.principal-logo {
-  background: url("/logo.png");
-  width: 500px;
-  height: 500px;
-}
-
-.principal-title {
-  width: 700px;
-  color: var(--text-primary);
-  font-weight: 400;
-  text-align: center;
-  font-size: 48px;
-  margin-bottom: 50px;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.6vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.principal-action {
-  width: 241px;
-  height: 58px;
-
-  background: var(--second-color);
-  border-radius: 8px;
-  margin-bottom: 50px;
+.hero-title-dim {
+  color: var(--dim);
 }
 
+/* Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
 
-.principal-contact {
+.hero .wrap {
+  position: relative;
+}
+
+.nav {
+  position: relative;
+  z-index: 1;
   display: flex;
-  width: 300px;
-  height: 70px;
   justify-content: space-between;
-
-
+  align-items: center;
+  padding-block: 1.75rem;
 }
 
-.contac-logo{
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-block: clamp(3rem, 9vw, 7rem) clamp(4rem, 11vw, 8.5rem);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.hero-lede {
+  max-width: 30rem;
+  color: var(--dim);
+  font-size: 1.1875rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 1rem 1.75rem;
+  background: var(--fg);
+  color: var(--bg);
+  border: 1px solid var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.button:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.mark {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 24rem);
+}
+
+.mark img {
+  position: relative;
   width: 100%;
-  height: 100%;
+}
+
+/* The logo's stroke, carried on to both edges of the hero. */
+.mark::before {
+  content: "";
+  position: absolute;
+  left: var(--slash-x);
+  top: var(--slash-y);
+  width: 400vmax;
+  height: 1px;
+  background: var(--fg);
+  opacity: 0.32;
+  transform: translate(-50%, -50%) rotate(var(--slash-angle));
+  animation: draw-slash 1.4s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes draw-slash {
+  from {
+    transform: translate(-50%, -50%) rotate(var(--slash-angle)) scaleX(0);
+  }
+}
+
+/* Services */
+.services {
+  padding-block: clamp(4rem, 10vw, 8rem);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.services-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.services-mark {
+  width: 3.25rem;
+}
+
+.services h2 {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.service-list {
+  border-top: 1px solid var(--rule);
+}
+
+.service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  align-items: baseline;
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.service h3 {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.service p {
+  color: var(--dim);
+}
+
+/* Contact */
+.contact {
+  padding-block: clamp(4rem, 10vw, 8rem);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: end;
+}
+
+.contact-list {
+  border-top: 1px solid var(--rule);
+}
+
+.contact-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: padding 0.2s ease;
+}
+
+.contact-list a:hover {
+  padding-inline: 0.75rem;
+}
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--rule);
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.75rem;
+}
+
+/* Narrow screens */
+@media (max-width: 760px) {
+  .hero-grid,
+  .services-grid,
+  .contact-grid,
+  .service {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-grid {
+    padding-top: 1.5rem;
+  }
+
+  .mark {
+    order: -1;
+    justify-self: start;
+    width: 9.5rem;
+  }
+
+  .contact-grid {
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .mark::before {
+    animation: none;
+  }
+
+  .button,
+  .contact-list a {
+    transition: none;
+  }
 }
