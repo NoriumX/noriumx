@@ -20,6 +20,7 @@ Landing de una sola pantalla de NoriumX: logo, nombre y un botón de contacto. S
 astro.config.mjs               Configuración: dirección del sitio, base e i18n
 src/pages/index.astro          Página en español (/)
 src/pages/en/index.astro       Página en inglés (/en/)
+src/pages/404.astro            Rutas inexistentes: redirige al inicio
 src/layouts/Base.astro         <head>: metadatos, hreflang, Open Graph y script previo al pintado
 src/components/Landing.astro   La pantalla: controles, logo, nombre y botón
 src/components/Logo.astro      Logo vectorial

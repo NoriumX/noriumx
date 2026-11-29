@@ -43,9 +43,13 @@ const urls = Object.fromEntries(locales.map((l) => [l, getRelativeLocaleUrl(l)])
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Saved theme and language, applied before the first paint. -->
+    <!-- Clean address, saved theme and language, applied before the first paint. -->
     <script is:inline define:vars={{ lang, defaultLang, enUrl: urls.en }}>
       const root = document.documentElement;
+      // Show /noriumx/ instead of /noriumx/index.html.
+      if (/\/index\.html$/.test(location.pathname)) {
+        history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
+      }
       try {
         if (localStorage.getItem('noriumx-tema') === 'claro') root.dataset.tema = 'claro';
         if (lang === defaultLang) {

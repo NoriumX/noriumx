@@ -1,0 +1,30 @@
+---
+// Any address that does not exist sends the visitor to the home page.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NoriumX</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark light" />
+    <meta http-equiv="refresh" content={`0; url=${home}`} />
+    <link rel="icon" type="image/svg+xml" href={`${home}favicon.svg`} />
+    <script is:inline define:vars={{ home }}>
+      location.replace(home);
+    </script>
+  </head>
+  <body>
+    <main class="stage">
+      <a href={home} class="mark" aria-label="NoriumX">
+        <Logo class="logo" />
+      </a>
+    </main>
+  </body>
+</html>
