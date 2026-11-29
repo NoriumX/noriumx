@@ -5,33 +5,29 @@
 .tema-oscuro {
   --bg: #000;
   --fg: #fff;
-  --rule: rgba(255, 255, 255, 0.28);
-  --muted: rgba(255, 255, 255, 0.72);
-  --faint: rgba(255, 255, 255, 0.4);
-  --logo-oscuro: block;
-  --logo-claro: none;
+  --rule: rgb(255 255 255 / 0.28);
+  --muted: rgb(255 255 255 / 0.72);
+  --faint: rgb(255 255 255 / 0.4);
 }
 
 :root[data-tema="claro"],
 .tema-claro {
   --bg: #fff;
   --fg: #000;
-  --rule: rgba(0, 0, 0, 0.28);
-  --muted: rgba(0, 0, 0, 0.72);
-  --faint: rgba(0, 0, 0, 0.4);
-  --logo-oscuro: none;
-  --logo-claro: block;
+  --rule: rgb(0 0 0 / 0.28);
+  --muted: rgb(0 0 0 / 0.72);
+  --faint: rgb(0 0 0 / 0.4);
 }
 
 :root {
-  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
 
-  /* Measured from the logo file: centre and angle of its diagonal stroke. */
-  --slash-x: 49.7%;
-  --slash-y: 50.5%;
+  /* Measured from the logo: centre and angle of its diagonal stroke. */
+  --slash-x: 49.6%;
+  --slash-y: 50.7%;
   --slash-angle: -44.2deg;
-  /* Long enough to cross the screen from its centre, and small enough for
-     iOS Safari to draw: a huge element can leave the whole page blank there. */
+  /* Long enough to cross the screen from its centre, small enough for every
+     browser to draw in one piece. */
   --slash-length: calc(2 * (100vw + 100vh));
 
   color-scheme: dark;
@@ -58,6 +54,7 @@ body {
   color: var(--fg);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 :focus-visible {
@@ -69,12 +66,13 @@ body {
   position: relative;
   overflow: hidden;
   min-height: 100%;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2.25rem;
-  padding-block: 3rem;
+  padding-block: 4.5rem 3rem;
   padding-left: max(24px, env(safe-area-inset-left, 0px));
   padding-right: max(24px, env(safe-area-inset-right, 0px));
   background: var(--bg);
@@ -95,26 +93,32 @@ body {
 .lang {
   display: flex;
   align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.75rem;
   font-stretch: 110%;
   letter-spacing: 0.14em;
 }
 
+.lang li {
+  display: flex;
+  align-items: center;
+}
+
 .lang-option {
+  display: grid;
+  place-items: center;
   min-width: 2.25rem;
   height: 2.75rem;
   padding: 0 0.25rem;
-  background: none;
-  border: 0;
   color: var(--faint);
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
+  text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .lang-option:hover,
-.lang-option[aria-pressed="true"] {
+.lang-option[aria-current="page"] {
   color: var(--fg);
 }
 
@@ -158,21 +162,15 @@ body {
 /* Logo */
 .mark {
   position: relative;
-  width: clamp(9rem, 26vw, 15rem);
+  width: clamp(8rem, 22vw, 12.5rem);
+  view-transition-name: mark;
 }
 
 .logo {
   position: relative;
+  display: block;
   width: 100%;
   height: auto;
-}
-
-.logo--oscuro {
-  display: var(--logo-oscuro);
-}
-
-.logo--claro {
-  display: var(--logo-claro);
 }
 
 /* The logo's stroke, carried on to both edges of the screen. */
@@ -192,7 +190,7 @@ body {
 
 @keyframes draw-slash {
   from {
-    transform: translate(-50%, -50%) rotate(var(--slash-angle)) scaleX(0);
+    transform: translate(-50%, -50%) rotate(-44.2deg) scaleX(0);
   }
 }
 
@@ -204,6 +202,7 @@ body {
   font-size: clamp(1.75rem, 5vw, 2.75rem);
   line-height: 1;
   letter-spacing: 0.02em;
+  view-transition-name: name;
 }
 
 /* Contact: outlined, quiet until hovered */
@@ -220,18 +219,13 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease, opacity 0.18s ease, filter 0.18s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  view-transition-name: contact;
 }
 
 .button:hover {
   color: var(--fg);
   border-color: var(--fg);
-}
-
-/* Language change: the words blur out and back in. */
-.stage.is-swapping [data-i18n] {
-  opacity: 0;
-  filter: blur(4px);
 }
 
 /* Theme change: a frozen copy of the old screen, cut in two along the
@@ -252,6 +246,7 @@ body {
 
 .slice .stage {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .slice .mark::before {
@@ -267,13 +262,25 @@ body {
   transform: translate(-50%, -50%) rotate(var(--slash-angle)) scaleX(0);
 }
 
+/* Language change: the page cross-fades into the other language where the
+   browser supports cross-document view transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.35s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mark::before {
     animation: none;
   }
 
-  .button,
   .lang-option,
+  .button,
   .theme-toggle-disc {
     transition: none;
   }

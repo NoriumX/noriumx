@@ -1,0 +1,65 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languages, ui, type Lang } from '../i18n/ui';
+import Logo from './Logo.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const locales = Object.keys(languages) as Lang[];
+---
+
+<main class="stage">
+  <nav class="controls" aria-label={t.language}>
+    <ul class="lang">
+      {
+        locales.map((l, i) => (
+          <li>
+            {i > 0 && (
+              <span class="lang-sep" aria-hidden="true">
+                /
+              </span>
+            )}
+            <a
+              class="lang-option"
+              href={getRelativeLocaleUrl(l)}
+              hreflang={l}
+              lang={l}
+              data-lang={l}
+              aria-current={l === lang ? 'page' : undefined}
+            >
+              {l.toUpperCase()}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <button
+      class="theme-toggle"
+      id="cambiar-tema"
+      type="button"
+      aria-label={t.toLight}
+      data-to-light={t.toLight}
+      data-to-dark={t.toDark}
+    >
+      <span class="theme-toggle-disc" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <div class="mark">
+    <Logo class="logo" />
+  </div>
+  <h1 class="name">NoriumX</h1>
+  <!-- TODO: poner aquí el enlace real de contacto (WhatsApp, correo…) -->
+  <a class="button" id="contacto" href="#contacto">{t.contact}</a>
+</main>
+
+<script>
+  import { initLanguageLinks, initThemeToggle } from '../scripts/controls';
+
+  initLanguageLinks();
+  initThemeToggle();
+</script>

@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { defaultLang, languages, ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const asset = (file: string) => `${base}${file}`;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const locales = Object.keys(languages) as Lang[];
+const urls = Object.fromEntries(locales.map((l) => [l, getRelativeLocaleUrl(l)])) as Record<Lang, string>;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NoriumX</title>
+    <meta name="description" content={t.description} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href={absolute(urls[lang])} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={absolute(urls[l])} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(urls[defaultLang])} />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NoriumX" />
+    <meta property="og:title" content="NoriumX" />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={absolute(urls[lang])} />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta property="og:image" content={absolute(asset('og.png'))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Saved theme and language, applied before the first paint. -->
+    <script is:inline define:vars={{ lang, defaultLang, enUrl: urls.en }}>
+      const root = document.documentElement;
+      try {
+        if (localStorage.getItem('noriumx-tema') === 'claro') root.dataset.tema = 'claro';
+        if (lang === defaultLang) {
+          const chosen =
+            localStorage.getItem('noriumx-idioma') ||
+            (/^es\b/i.test(navigator.language || 'es') ? 'es' : 'en');
+          if (chosen === 'en') location.replace(enUrl + location.hash);
+        }
+      } catch {
+        /* storage unavailable: defaults apply */
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
