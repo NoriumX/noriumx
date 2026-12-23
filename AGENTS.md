@@ -100,7 +100,6 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 
 ## Pendiente
 
-- Enlace real del botón **Contáctame** (hay un `TODO` en `src/components/Landing.astro`): WhatsApp, correo u otro.
 - Verificar el dominio `noriumx.com` y activar **Enforce HTTPS** cuando resuelva.
 
 ## Seguridad y buenas prácticas
