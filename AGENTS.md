@@ -18,6 +18,7 @@ Landing de una sola pantalla de NoriumX: logo, nombre y un botón de contacto. S
 
 ```
 astro.config.mjs               Configuración: dirección del sitio e i18n
+cloudflare.config.ts           Worker de Cloudflare que sirve dist/
 src/pages/index.astro          Página en español (/)
 src/pages/en/index.astro       Página en inglés (/en/)
 src/pages/404.astro            Rutas inexistentes: redirige al inicio
@@ -28,6 +29,7 @@ src/i18n/ui.ts                 Textos de cada idioma
 src/scripts/controls.ts        Cambio de tema y recordar idioma
 src/styles/global.css          Estilos y variables de color
 public/                        favicon.svg, apple-touch-icon.png, og.png (se copian tal cual)
+public/_headers                Cabeceras de seguridad y caché que aplica Cloudflare
 .github/workflows/deploy.yml   Despliegue a GitHub Pages
 .github/dependabot.yml         Avisos mensuales de dependencias y acciones
 ```
@@ -40,6 +42,7 @@ npm run dev       # servidor local
 npm run check     # revisión de tipos
 npm run build     # revisión de tipos y compilación a dist/
 npm run preview   # ver dist/ en local
+npm run deploy    # compilar y publicar en el Worker de Cloudflare
 ```
 
 Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. Si `npm audit` reporta vulnerabilidades, actualiza la dependencia en vez de ignorarlas.
@@ -94,6 +97,18 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 - Se publica en **GitHub Pages** con GitHub Actions al hacer push a `main` (también se puede lanzar a mano con *Run workflow*).
 - Pages está configurado con la fuente **GitHub Actions**, y el entorno `github-pages` permite desplegar desde cualquier rama.
 - La dirección pública es `https://noriumx.org`, fija en `site` de `astro.config.mjs`. El DNS del dominio está en Cloudflare.
+
+### Paso a Cloudflare
+
+`cloudflare.config.ts` define `noriumx-landing`, un Worker que solo sirve archivos. Usa `cf`, no Wrangler; `npx cf deploy dist --dry-run` valida sin enviar nada. Mientras no tenga dominio, `npm run deploy` publica solo en `workers.dev` y no cambia `noriumx.org`.
+
+1. `npm run deploy` y revisar la dirección de `workers.dev`.
+2. En `cloudflare.config.ts`, quitar `workersDev: true` y poner `domains: ['noriumx.org'], workersDev: false`.
+3. En el DNS, borrar los cuatro registros `A` de `noriumx.org` (`185.199.108.153` a `185.199.111.153`) y volver a correr `npm run deploy`. Los registros de correo no se tocan.
+4. Comprobar `https://noriumx.org`. Para volver atrás, quitar el dominio del Worker y restaurar los cuatro `A`.
+5. Borrar `.github/workflows/deploy.yml`, apagar Pages en el repositorio y actualizar esta sección. Desde ahí se publica con `npm run deploy`, no con el push.
+
+La política de contenido permite scripts en línea porque los usan la página y la detección de bots de Cloudflare.
 
 ## Seguridad y buenas prácticas
 
