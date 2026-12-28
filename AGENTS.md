@@ -17,7 +17,7 @@ Landing de una sola pantalla de NoriumX: logo, nombre y un botón de contacto. S
 ## Estructura
 
 ```
-astro.config.mjs               Configuración: dirección del sitio, base e i18n
+astro.config.mjs               Configuración: dirección del sitio e i18n
 src/pages/index.astro          Página en español (/)
 src/pages/en/index.astro       Página en inglés (/en/)
 src/pages/404.astro            Rutas inexistentes: redirige al inicio
@@ -60,7 +60,7 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 - Idiomas: `es` (predeterminado, en `/`) y `en` (en `/en/`).
 - Los textos viven en `src/i18n/ui.ts`. TypeScript obliga a que cada idioma tenga **las mismas claves** que el español.
 - Para añadir un texto: añade la clave en `es` y en `en` y úsala con `ui[lang].clave`. No dejes texto fijo en un solo idioma.
-- Los enlaces entre idiomas se generan con `getRelativeLocaleUrl()` de `astro:i18n`; no escribas rutas a mano, porque la base cambia según el dominio.
+- Los enlaces entre idiomas se generan con `getRelativeLocaleUrl()` de `astro:i18n`; no escribas rutas a mano.
 - En la primera visita a `/`, si el navegador no está en español, se pasa a `/en/`. Cuando alguien elige idioma se guarda en `localStorage` como `noriumx-idioma` y se respeta en las siguientes visitas.
 - El cambio de idioma usa transiciones de vista entre páginas (`@view-transition`) donde el navegador las soporta; donde no, es una navegación normal.
 
@@ -74,7 +74,6 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 ## Pruebas
 
 - Prueba en Chromium **y en WebKit** (el motor de Safari) con perfil de iPhone: tema, cambio de idioma, que se recuerde la elección y que la página se vea sin JavaScript.
-- Sirve `dist/` bajo `/noriumx/` para probar igual que en GitHub Pages.
 
 ## Git
 
@@ -93,14 +92,8 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 ## Despliegue
 
 - Se publica en **GitHub Pages** con GitHub Actions al hacer push a `main` (también se puede lanzar a mano con *Run workflow*).
-- El flujo pide a Pages la dirección pública del sitio (`configure-pages`) y se la pasa a Astro como `PAGES_URL`. Así las rutas, el canonical y Open Graph se ajustan solos cuando cambie el dominio. Sin esa variable (en local) se usa `https://noriumx.github.io/noriumx`.
 - Pages está configurado con la fuente **GitHub Actions**, y el entorno `github-pages` permite desplegar desde cualquier rama.
-- URL actual: https://noriumx.github.io/noriumx/
-- Dominio previsto: `noriumx.com`, registrado en Squarespace Domains. Necesita registros DNS: cuatro `A` hacia `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`, y un `CNAME` de `www` hacia `noriumx.github.io`. Mientras el dominio no resuelva en DNS, GitHub no puede verificarlo.
-
-## Pendiente
-
-- Verificar el dominio `noriumx.com` y activar **Enforce HTTPS** cuando resuelva.
+- La dirección pública es `https://noriumx.org`, fija en `site` de `astro.config.mjs`. El DNS del dominio está en Cloudflare.
 
 ## Seguridad y buenas prácticas
 
