@@ -23,13 +23,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - id: pages
-        uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm run build
         env:
-          # The site's public address: github.io today, noriumx.com once the domain is live.
-          PAGES_URL: ${{ steps.pages.outputs.base_url }}
           ASTRO_TELEMETRY_DISABLED: 1
       - uses: actions/upload-pages-artifact@v5
         with:

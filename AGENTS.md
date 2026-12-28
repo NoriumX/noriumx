@@ -17,7 +17,8 @@ Landing de una sola pantalla de NoriumX: logo, nombre y un botón de contacto. S
 ## Estructura
 
 ```
-astro.config.mjs               Configuración: dirección del sitio, base e i18n
+astro.config.mjs               Configuración: dirección del sitio e i18n
+cloudflare.config.ts           Worker de Cloudflare que sirve dist/
 src/pages/index.astro          Página en español (/)
 src/pages/en/index.astro       Página en inglés (/en/)
 src/pages/404.astro            Rutas inexistentes: redirige al inicio
@@ -28,7 +29,8 @@ src/i18n/ui.ts                 Textos de cada idioma
 src/scripts/controls.ts        Cambio de tema y recordar idioma
 src/styles/global.css          Estilos y variables de color
 public/                        favicon.svg, apple-touch-icon.png, og.png (se copian tal cual)
-.github/workflows/deploy.yml   Despliegue a GitHub Pages
+public/_headers                Cabeceras de seguridad y caché que aplica Cloudflare
+.github/workflows/deploy.yml   Respaldo en GitHub Pages
 .github/dependabot.yml         Avisos mensuales de dependencias y acciones
 ```
 
@@ -40,6 +42,7 @@ npm run dev       # servidor local
 npm run check     # revisión de tipos
 npm run build     # revisión de tipos y compilación a dist/
 npm run preview   # ver dist/ en local
+npm run deploy    # compilar y publicar en el Worker de Cloudflare
 ```
 
 Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. Si `npm audit` reporta vulnerabilidades, actualiza la dependencia en vez de ignorarlas.
@@ -60,7 +63,7 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 - Idiomas: `es` (predeterminado, en `/`) y `en` (en `/en/`).
 - Los textos viven en `src/i18n/ui.ts`. TypeScript obliga a que cada idioma tenga **las mismas claves** que el español.
 - Para añadir un texto: añade la clave en `es` y en `en` y úsala con `ui[lang].clave`. No dejes texto fijo en un solo idioma.
-- Los enlaces entre idiomas se generan con `getRelativeLocaleUrl()` de `astro:i18n`; no escribas rutas a mano, porque la base cambia según el dominio.
+- Los enlaces entre idiomas se generan con `getRelativeLocaleUrl()` de `astro:i18n`; no escribas rutas a mano.
 - En la primera visita a `/`, si el navegador no está en español, se pasa a `/en/`. Cuando alguien elige idioma se guarda en `localStorage` como `noriumx-idioma` y se respeta en las siguientes visitas.
 - El cambio de idioma usa transiciones de vista entre páginas (`@view-transition`) donde el navegador las soporta; donde no, es una navegación normal.
 
@@ -74,7 +77,6 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 ## Pruebas
 
 - Prueba en Chromium **y en WebKit** (el motor de Safari) con perfil de iPhone: tema, cambio de idioma, que se recuerde la elección y que la página se vea sin JavaScript.
-- Sirve `dist/` bajo `/noriumx/` para probar igual que en GitHub Pages.
 
 ## Git
 
@@ -84,7 +86,7 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
   git config user.email "39348026+JavierGaMa@users.noreply.github.com"
   ```
 - **No añadas líneas `Co-Authored-By` ni `Claude-Session`** a los mensajes de commit, ni firmas de herramientas en los commits o en los pull requests.
-- **Rama principal: `main`.** Cada push a `main` despliega la web.
+- **Rama principal: `main`.** Un push a `main` no publica en `noriumx.org`; eso lo hace `npm run deploy`.
 - Mensajes de commit en inglés, en modo imperativo, con un título de menos de 72 caracteres (`Add theme switch`, `Fix logo size on phones`). Si hace falta contexto, una línea en blanco y un párrafo corto.
 - Un commit por cambio con sentido. No mezcles diseño, despliegue y dependencias en el mismo commit.
 - No reescribas el historial ni hagas force-push a `main` sin que lo pida el dueño del repo.
@@ -92,15 +94,11 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 
 ## Despliegue
 
-- Se publica en **GitHub Pages** con GitHub Actions al hacer push a `main` (también se puede lanzar a mano con *Run workflow*).
-- El flujo pide a Pages la dirección pública del sitio (`configure-pages`) y se la pasa a Astro como `PAGES_URL`. Así las rutas, el canonical y Open Graph se ajustan solos cuando cambie el dominio. Sin esa variable (en local) se usa `https://noriumx.github.io/noriumx`.
-- Pages está configurado con la fuente **GitHub Actions**, y el entorno `github-pages` permite desplegar desde cualquier rama.
-- URL actual: https://noriumx.github.io/noriumx/
-- Dominio previsto: `noriumx.com`, registrado en Squarespace Domains. Necesita registros DNS: cuatro `A` hacia `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`, y un `CNAME` de `www` hacia `noriumx.github.io`. Mientras el dominio no resuelva en DNS, GitHub no puede verificarlo.
-
-## Pendiente
-
-- Verificar el dominio `noriumx.com` y activar **Enforce HTTPS** cuando resuelva.
+- `https://noriumx.org` se sirve desde **Cloudflare** con `noriumx-landing`, un Worker que solo sirve archivos y está definido en `cloudflare.config.ts`.
+- Se publica a mano con `npm run deploy`. Usa `cf`, no Wrangler; `npx cf deploy dist --dry-run` valida sin enviar nada.
+- La política de contenido de `public/_headers` permite scripts en línea porque los usan la página y la detección de bots de Cloudflare.
+- **GitHub Pages sigue encendido como respaldo.** Cada push a `main` lo actualiza con `.github/workflows/deploy.yml`, pero no cambia `noriumx.org`.
+- Para volver a Pages: quita el dominio del Worker en Cloudflare y crea cuatro registros `A` de `noriumx.org`, sin proxy, hacia `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`.
 
 ## Seguridad y buenas prácticas
 
