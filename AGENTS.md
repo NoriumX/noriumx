@@ -30,7 +30,7 @@ src/scripts/controls.ts        Cambio de tema y recordar idioma
 src/styles/global.css          Estilos y variables de color
 public/                        favicon.svg, apple-touch-icon.png, og.png (se copian tal cual)
 public/_headers                Cabeceras de seguridad y caché que aplica Cloudflare
-.github/workflows/deploy.yml   Despliegue a GitHub Pages
+.github/workflows/deploy.yml   Respaldo en GitHub Pages
 .github/dependabot.yml         Avisos mensuales de dependencias y acciones
 ```
 
@@ -86,7 +86,7 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
   git config user.email "39348026+JavierGaMa@users.noreply.github.com"
   ```
 - **No añadas líneas `Co-Authored-By` ni `Claude-Session`** a los mensajes de commit, ni firmas de herramientas en los commits o en los pull requests.
-- **Rama principal: `main`.** Cada push a `main` despliega la web.
+- **Rama principal: `main`.** Un push a `main` no publica en `noriumx.org`; eso lo hace `npm run deploy`.
 - Mensajes de commit en inglés, en modo imperativo, con un título de menos de 72 caracteres (`Add theme switch`, `Fix logo size on phones`). Si hace falta contexto, una línea en blanco y un párrafo corto.
 - Un commit por cambio con sentido. No mezcles diseño, despliegue y dependencias en el mismo commit.
 - No reescribas el historial ni hagas force-push a `main` sin que lo pida el dueño del repo.
@@ -94,21 +94,11 @@ Antes de subir cambios, ejecuta `npm run build` y confirma que no hay errores. S
 
 ## Despliegue
 
-- Se publica en **GitHub Pages** con GitHub Actions al hacer push a `main` (también se puede lanzar a mano con *Run workflow*).
-- Pages está configurado con la fuente **GitHub Actions**, y el entorno `github-pages` permite desplegar desde cualquier rama.
-- La dirección pública es `https://noriumx.org`, fija en `site` de `astro.config.mjs`. El DNS del dominio está en Cloudflare.
-
-### Paso a Cloudflare
-
-`cloudflare.config.ts` define `noriumx-landing`, un Worker que solo sirve archivos. Usa `cf`, no Wrangler; `npx cf deploy dist --dry-run` valida sin enviar nada. Mientras no tenga dominio, `npm run deploy` publica solo en `workers.dev` y no cambia `noriumx.org`.
-
-1. `npm run deploy` y revisar la dirección de `workers.dev`.
-2. En `cloudflare.config.ts`, quitar `workersDev: true` y poner `domains: ['noriumx.org'], workersDev: false`.
-3. En el DNS, borrar los cuatro registros `A` de `noriumx.org` (`185.199.108.153` a `185.199.111.153`) y volver a correr `npm run deploy`. Los registros de correo no se tocan.
-4. Comprobar `https://noriumx.org`. Para volver atrás, quitar el dominio del Worker y restaurar los cuatro `A`.
-5. Borrar `.github/workflows/deploy.yml`, apagar Pages en el repositorio y actualizar esta sección. Desde ahí se publica con `npm run deploy`, no con el push.
-
-La política de contenido permite scripts en línea porque los usan la página y la detección de bots de Cloudflare.
+- `https://noriumx.org` se sirve desde **Cloudflare** con `noriumx-landing`, un Worker que solo sirve archivos y está definido en `cloudflare.config.ts`.
+- Se publica a mano con `npm run deploy`. Usa `cf`, no Wrangler; `npx cf deploy dist --dry-run` valida sin enviar nada.
+- La política de contenido de `public/_headers` permite scripts en línea porque los usan la página y la detección de bots de Cloudflare.
+- **GitHub Pages sigue encendido como respaldo.** Cada push a `main` lo actualiza con `.github/workflows/deploy.yml`, pero no cambia `noriumx.org`.
+- Para volver a Pages: quita el dominio del Worker en Cloudflare y crea cuatro registros `A` de `noriumx.org`, sin proxy, hacia `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`.
 
 ## Seguridad y buenas prácticas
 
